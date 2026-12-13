@@ -398,28 +398,28 @@ Código y programa de RStudio.
 Archivo de datos: PL1_futbol_datos_reales_DiegoAlonsoFdez.csv. 
 Enlace de los datos: https://www.kaggle.com/datasets/mominullptr/fifa-world-cup-2026-dataset 
 
-## Gráficas del análisis
+## 6. Representación gráfica
 
 ### Figura 1. Histograma de defensas
-![Histograma defensas](figura1_histograma_defensas.png)
+![Histograma de defensas](figura1_histograma_defensas.png)
 
 ### Figura 2. Histograma de mediocentros
-![Histograma mediocentros](figura2_histograma_mediocentros.png)
+![Histograma de mediocentros](figura2_histograma_mediocentros.png)
 
 ### Figura 3. Diagrama Q-Q de defensas
-![QQ defensas](figura3_qq_defensas.png)
+![Diagrama Q-Q de defensas](figura3_qq_defensas.png)
 
 ### Figura 4. Diagrama Q-Q de mediocentros
-![QQ mediocentros](figura4_qq_mediocentros.png)
+![Diagrama Q-Q de mediocentros](figura4_qq_mediocentros.png)
 
 ### Figura 5. Intervalos de confianza de las medias
-![Intervalos de medias](figura5_intervalos_medias.png)
+![Intervalos de confianza de las medias](figura5_intervalos_medias.png)
 
 ### Figura 6. Intervalos de confianza de la diferencia de medias
-![Diferencia de medias](figura6_intervalos_diferencia_medias.png)
+![Intervalos de confianza de la diferencia de medias](figura6_intervalos_diferencia_medias.png)
 
 ### Figura 7. Intervalos de confianza de las proporciones
-![Intervalos proporciones](figura7_intervalos_proporciones.png)
+![Intervalos de confianza de las proporciones](figura7_intervalos_proporciones.png)
 
 ### Figura 8. Intervalo de confianza de la diferencia de proporciones
-![Diferencia proporciones](figura8_intervalo_diferencia_proporciones.png)
+![Intervalo de confianza de la diferencia de proporciones](figura8_intervalo_diferencia_proporciones.png)
