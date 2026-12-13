@@ -1,0 +1,634 @@
+# PL2 ESTADÍSTICA DIEGO ALONSO FERNÁNDEZ 1ºGIC
+# Paquetes necesarios (instalarlos previamente si no están disponibles)
+library(car)
+library(BSDA)
+library(ggplot2) # Práctica 11, p. 11
+dir.create("04_graficas", showWarnings = FALSE)
+
+# 00. Importación y comprobación de datos
+datos <- read.csv2("01_datos/PL1_futbol_datos_reales_DiegoAlonsoFdez.csv")
+str(datos) # Comprobar estructura y tipos de variables
+# 01. Limpieza y preparación de los datos
+datos_limpios <- datos
+# Práctica 3, p. 4; gsub(): función adicional de limpieza
+datos_limpios$Valor.de.mercado.... <- as.numeric(
+  gsub("[^0-9]", "", datos_limpios$Valor.de.mercado....)
+)
+summary(datos_limpios$Valor.de.mercado....) # Práctica 2, p. 16
+table(datos_limpios$Posición) # Práctica 2, p. 17; Práctica 3, p. 9
+colSums(is.na(datos_limpios)) # Comprobar valores perdidos
+# 02. Separación de las poblaciones
+# Práctica 1, apartado 6; Práctica 3, p. 4
+defensas <- datos_limpios[datos_limpios$Posición == "Defensa", ]
+mediocentros <- datos_limpios[datos_limpios$Posición == "Mediocentro", ]
+# Comprobar el tamaño de cada grupo (Práctica 3, p. 4)
+nrow(defensas)
+nrow(mediocentros)
+# 03. Selección de las muestras pequeñas
+set.seed(123)
+# Seleccionar aleatoriamente las muestras pequeñas (Práctica 11, p. 6)
+# La normalidad se comprueba después de seleccionar las muestras.
+defensas_pequena <- defensas[
+  sample(1:nrow(defensas), 20), ]
+mediocentros_pequena <- mediocentros[
+  sample(1:nrow(mediocentros), 20), ]
+# Comprobar el tamaño de las muestras (Práctica 3, p. 4)
+# Guardar las muestras pequeñas (Práctica 8, p. 18)
+write.csv2(defensas_pequena,
+           "01_datos/defensas_pequena.csv",
+           row.names = FALSE)
+write.csv2(mediocentros_pequena,
+           "01_datos/mediocentros_pequena.csv",
+           row.names = FALSE)
+
+# 4.1. Histogramas con curva normal
+
+# Histograma de defensas (Práctica 7, p. 8)
+png("04_graficas/figura1a_histograma_defensas.png",
+    width = 1200, height = 900, res = 150)
+hist(defensas_pequena$Valor.de.mercado....,
+     freq = FALSE,
+     main = "Valor de mercado - Defensas",
+     xlab = "Valor de mercado (€)",
+     ylab = "Densidad")
+curve(dnorm(x,
+            mean(defensas_pequena$Valor.de.mercado....),
+            sd(defensas_pequena$Valor.de.mercado....)),
+      add = TRUE)
+dev.off()
+
+# Histograma de mediocentros (Práctica 7, p. 8)
+png("04_graficas/figura1b_histograma_mediocentros.png",
+    width = 1200, height = 900, res = 150)
+hist(mediocentros_pequena$Valor.de.mercado....,
+     freq = FALSE,
+     main = "Valor de mercado - Mediocentros",
+     xlab = "Valor de mercado (€)",
+     ylab = "Densidad")
+curve(dnorm(x,
+            mean(mediocentros_pequena$Valor.de.mercado....),
+            sd(mediocentros_pequena$Valor.de.mercado....)),
+      add = TRUE)
+dev.off()
+
+# 4.2. Diagramas Q-Q
+
+# Q-Q de defensas (Práctica 7, p. 8)
+png("04_graficas/figura2a_qq_defensas.png",
+    width = 1200, height = 900, res = 150)
+qqPlot(defensas_pequena$Valor.de.mercado....,
+       main = "Diagrama Q-Q - Defensas",
+       ylab = "Valor de mercado (€)")
+dev.off()
+
+# Q-Q de mediocentros (Práctica 7, p. 8)
+png("04_graficas/figura2b_qq_mediocentros.png",
+    width = 1200, height = 900, res = 150)
+qqPlot(mediocentros_pequena$Valor.de.mercado....,
+       main = "Diagrama Q-Q - Mediocentros",
+       ylab = "Valor de mercado (€)")
+dev.off()
+# MOSTRAR HISTOGRAMAS Y DIAGRAMAS Q-Q EN RSTUDIO
+
+# Histograma de defensas
+hist(defensas_pequena$Valor.de.mercado....,
+     freq = FALSE,
+     main = "Valor de mercado - Defensas",
+     xlab = "Valor de mercado (€)",
+     ylab = "Densidad")
+
+curve(dnorm(x,
+            mean(defensas_pequena$Valor.de.mercado....),
+            sd(defensas_pequena$Valor.de.mercado....)),
+      add = TRUE)
+
+# Histograma de mediocentros
+hist(mediocentros_pequena$Valor.de.mercado....,
+     freq = FALSE,
+     main = "Valor de mercado - Mediocentros",
+     xlab = "Valor de mercado (€)",
+     ylab = "Densidad")
+
+curve(dnorm(x,
+            mean(mediocentros_pequena$Valor.de.mercado....),
+            sd(mediocentros_pequena$Valor.de.mercado....)),
+      add = TRUE)
+
+# Diagrama Q-Q de defensas
+qqPlot(defensas_pequena$Valor.de.mercado....,
+       main = "Diagrama Q-Q - Defensas",
+       ylab = "Valor de mercado (€)")
+
+# Diagrama Q-Q de mediocentros
+qqPlot(mediocentros_pequena$Valor.de.mercado....,
+       main = "Diagrama Q-Q - Mediocentros",
+       ylab = "Valor de mercado (€)")
+# 4.3. Contrastes de Shapiro-Wilk
+# Shapiro-Wilk de defensas (Práctica 11, p. 25)
+shapiro.test(defensas_pequena$Valor.de.mercado....)
+# Shapiro-Wilk de mediocentros (Práctica 11, p. 25)
+shapiro.test(mediocentros_pequena$Valor.de.mercado....)
+# Si no se consigue normalidad, consultar el anexo de la Práctica 11
+# 05. Homogeneidad de varianzas
+# 5.1. Preparación de los datos
+# Crear dataframe de defensas (Práctica 8, p. 18)
+dD <- data.frame(
+  VALOR = defensas_pequena$Valor.de.mercado....,
+  GRUPO = rep("Defensas", times = nrow(defensas_pequena))
+)
+# Crear dataframe de mediocentros (Práctica 8, p. 18)
+dM <- data.frame(
+  VALOR = mediocentros_pequena$Valor.de.mercado....,
+  GRUPO = rep("Mediocentros", times = nrow(mediocentros_pequena))
+)
+# Unir ambos grupos (Práctica 8, p. 18)
+d <- rbind(dD, dM)
+# 5.2. Test de Levene
+# Contraste de homogeneidad de varianzas (Práctica 8, p. 18)
+leveneTest(d$VALOR, d$GRUPO)
+# 06. Intervalos de confianza para las medias
+# Cargar el paquete BSDA (Práctica 7, p. 15)
+# 6.1. Intervalos para defensas
+IC_Def_Grande <- z.test( # Práctica 7, p. 15
+  defensas$Valor.de.mercado....,
+  mu = mean(defensas$Valor.de.mercado....), # Práctica 7, p. 14
+  sigma.x = sd(defensas$Valor.de.mercado....), # Práctica 7, p. 14
+  conf.level = 0.95
+)
+# Mostrar intervalo de confianza (Práctica 7, p. 15)
+IC_Def_Grande$conf.int
+IC_Def_Pequena <- t.test( # Práctica 7, p. 20
+  defensas_pequena$Valor.de.mercado....,
+  conf.level = 0.95
+)
+# Mostrar intervalo de confianza (Práctica 7, p. 20)
+IC_Def_Pequena$conf.int
+# 6.2. Intervalos para mediocentros
+IC_Med_Grande <- z.test( # Práctica 7, p. 15
+  mediocentros$Valor.de.mercado....,
+  mu = mean(mediocentros$Valor.de.mercado....), # Práctica 7, p. 14
+  sigma.x = sd(mediocentros$Valor.de.mercado....), # Práctica 7, p. 14
+  conf.level = 0.95
+)
+# Mostrar intervalo de confianza (Práctica 7, p. 15)
+IC_Med_Grande$conf.int
+IC_Med_Pequena <- t.test( # Práctica 7, p. 20
+  mediocentros_pequena$Valor.de.mercado....,
+  conf.level = 0.95
+)
+# Mostrar intervalo de confianza (Práctica 7, p. 20)
+IC_Med_Pequena$conf.int
+# 6.3. Representación gráfica de los intervalos de confianza
+# Cargar el paquete ggplot2 (Práctica 11, p. 11)
+# Crear los datos del gráfico (Práctica 11, p. 11)
+intervalos_medias <- data.frame(
+  Grupo = c(
+    "Defensas grandes",
+    "Mediocentros grandes",
+    "Defensas pequeñas",
+    "Mediocentros pequeñas"
+  ),
+  Media = c(
+    mean(defensas$Valor.de.mercado....),
+    mean(mediocentros$Valor.de.mercado....),
+    mean(defensas_pequena$Valor.de.mercado....),
+    mean(mediocentros_pequena$Valor.de.mercado....)
+  ),
+  Inferior = c(
+    IC_Def_Grande$conf.int[1],
+    IC_Med_Grande$conf.int[1],
+    IC_Def_Pequena$conf.int[1],
+    IC_Med_Pequena$conf.int[1]
+  ),
+  Superior = c(
+    IC_Def_Grande$conf.int[2],
+    IC_Med_Grande$conf.int[2],
+    IC_Def_Pequena$conf.int[2],
+    IC_Med_Pequena$conf.int[2]
+  )
+)
+intervalos_medias$Media <- intervalos_medias$Media / 1000000
+intervalos_medias$Inferior <- intervalos_medias$Inferior / 1000000
+intervalos_medias$Superior <- intervalos_medias$Superior / 1000000
+intervalos_medias$Grupo <- factor(
+  intervalos_medias$Grupo,
+  levels = rev(intervalos_medias$Grupo)
+)
+# Crear el gráfico (Práctica 11, p. 11)
+grafico_ic_medias <- ggplot(
+  intervalos_medias,
+  aes(x = Grupo, y = Media)
+) +
+  geom_point(size = 3) +
+  geom_errorbar(
+    aes(ymin = Inferior, ymax = Superior),
+    width = 0.15
+  ) +
+  xlab("Grupo y tamaño de muestra") +
+  ylab("Valor de mercado (millones de euros)") +
+  ggtitle("Intervalos de confianza del 95 % para las medias") +
+  theme(
+    plot.title = element_text(hjust = 0.5)
+  )
+print(grafico_ic_medias)
+ggsave(
+  "04_graficas/figura3_intervalos_medias.png",
+  plot = grafico_ic_medias,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+# 07. Intervalos de confianza para la diferencia de medias
+# Diferencia definida como: Defensas - Mediocentros
+# 7.1. Diferencia de medias muestrales
+# Muestras grandes (Práctica 8, p. 12)
+dif_grande <- mean(defensas$Valor.de.mercado....) -
+  mean(mediocentros$Valor.de.mercado....)
+dif_grande
+# Muestras pequeñas (Práctica 8, p. 19)
+dif_pequena <- mean(defensas_pequena$Valor.de.mercado....) -
+  mean(mediocentros_pequena$Valor.de.mercado....)
+dif_pequena
+# 7.2. Intervalo de confianza para muestras grandes
+# Tamaños muestrales (Práctica 8, p. 12)
+nD <- length(defensas$Valor.de.mercado....)
+nM <- length(mediocentros$Valor.de.mercado....)
+# Desviaciones típicas muestrales (Práctica 8, p. 12)
+sD <- sd(defensas$Valor.de.mercado....)
+sM <- sd(mediocentros$Valor.de.mercado....)
+# Error estándar de la diferencia (Práctica 8, p. 12)
+EE_grande <- sqrt(sD^2/nD + sM^2/nM)
+# Valor crítico de la Normal (Práctica 8, p. 12)
+z <- qnorm(0.975)
+Li_grande <- dif_grande - z*EE_grande
+Ls_grande <- dif_grande + z*EE_grande
+# Intervalo de confianza (Práctica 8, p. 13)
+IC_grande <- c(Li_grande, Ls_grande)
+IC_grande
+# 7.3. Intervalo de confianza para muestras pequeñas
+# Tamaños muestrales (Práctica 8, p. 19)
+nD_peq <- length(defensas_pequena$Valor.de.mercado....)
+nM_peq <- length(mediocentros_pequena$Valor.de.mercado....)
+# Varianzas muestrales (Práctica 8, p. 19)
+varD <- var(defensas_pequena$Valor.de.mercado....)
+varM <- var(mediocentros_pequena$Valor.de.mercado....)
+# Varianza combinada (Práctica 8, p. 19)
+var_comun <- ((nD_peq-1)*varD +
+                (nM_peq-1)*varM) /
+  (nD_peq+nM_peq-2)
+# Error estándar de la diferencia (Práctica 8, p. 19)
+EE_pequena <- sqrt(var_comun*(1/nD_peq + 1/nM_peq))
+# Grados de libertad (Práctica 8, p. 19)
+gl <- nD_peq+nM_peq-2
+# Valor crítico de la t de Student (Práctica 8, p. 19)
+t_critico <- qt(0.975, gl)
+Li_pequena <- dif_pequena - t_critico*EE_pequena
+Ls_pequena <- dif_pequena + t_critico*EE_pequena
+# Intervalo de confianza (Práctica 8, p. 19)
+IC_pequena <- c(Li_pequena, Ls_pequena)
+IC_pequena
+# 7.4. Tabla resumen de resultados
+# Tabla de intervalos de confianza (Práctica 8, pp. 13 y 20)
+tabla_IC_dif_medias <- data.frame(
+  Muestra = c("Grande", "Pequena"),
+  Diferencia = c(dif_grande, dif_pequena),
+  Limite_inferior = c(Li_grande, Li_pequena),
+  Limite_superior = c(Ls_grande, Ls_pequena)
+)
+tabla_IC_dif_medias
+# 7.5. Representación gráfica del intervalo de confianza
+# Práctica 11, p. 13: tabla de intervalos para la diferencia de medias
+intervalos_diferencia <- data.frame(
+  Muestra = c(
+    "Muestras grandes",
+    "Muestras pequeñas"
+  ),
+  Diferencia = c(
+    dif_grande,
+    dif_pequena
+  ),
+  Inferior = c(
+    Li_grande,
+    Li_pequena
+  ),
+  Superior = c(
+    Ls_grande,
+    Ls_pequena
+  )
+)
+intervalos_diferencia$Diferencia <-
+  intervalos_diferencia$Diferencia / 1000000
+intervalos_diferencia$Inferior <-
+  intervalos_diferencia$Inferior / 1000000
+intervalos_diferencia$Superior <-
+  intervalos_diferencia$Superior / 1000000
+intervalos_diferencia$Muestra <- factor(
+  intervalos_diferencia$Muestra,
+  levels = rev(intervalos_diferencia$Muestra)
+)
+# Funciones gráficas basadas en Práctica 11, pp. 11 y 13
+grafico_ic_diferencia <- ggplot(
+  intervalos_diferencia,
+  aes(x = Muestra, y = Diferencia)
+) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  geom_point(size = 3) +
+  geom_errorbar(
+    aes(ymin = Inferior, ymax = Superior),
+    width = 0.15
+  ) +
+  xlab("Tamaño de la muestra") +
+  ylab("Diferencia de valor de mercado (millones de euros)") +
+  ggtitle("Intervalos de confianza del 95 % para la diferencia de medias") +
+  theme(
+    plot.title = element_text(hjust = 0.5)
+  )
+print(grafico_ic_diferencia)
+ggsave(
+  "04_graficas/figura4_intervalos_diferencia_medias.png",
+  plot = grafico_ic_diferencia,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+# 08. Intervalos de confianza para proporciones
+# Característica estudiada:
+# Referencia: Práctica 11, apartados 3.3.3 y 3.3.4
+# 8.1. Contar los casos que cumplen la condición
+# Defensas con valor de mercado >= 10 millones (Práctica 11, p. 14)
+exitos_D <- sum(defensas$Valor.de.mercado.... >= 10000000)
+# Mediocentros con valor de mercado >= 10 millones (Práctica 11, p. 14)
+exitos_M <- sum(mediocentros$Valor.de.mercado.... >= 10000000)
+# Tamaños de las poblaciones utilizadas (Práctica 11, p. 14)
+nD <- length(defensas$Valor.de.mercado....)
+nM <- length(mediocentros$Valor.de.mercado....)
+# 8.2. Proporciones muestrales
+# Proporciones de cada grupo (Práctica 11, p. 14)
+pD <- exitos_D/nD
+pM <- exitos_M/nM
+pD
+pM
+# 8.3. Intervalo de confianza para defensas
+# Error estándar de la proporción (Práctica 11, p. 14)
+EE_D <- sqrt(pD*(1-pD)/nD)
+# Valor crítico de la Normal para el 95% (Práctica 11, p. 14)
+z_prop <- qnorm(0.975)
+Li_D <- pD - z_prop*EE_D
+Ls_D <- pD + z_prop*EE_D
+# Intervalo de confianza de defensas (Práctica 11, p. 14)
+IC_prop_D <- c(max(0, Li_D), min(1, Ls_D))
+IC_prop_D
+# 8.4. Intervalo de confianza para mediocentros
+# Error estándar de la proporción (Práctica 11, p. 14)
+EE_M <- sqrt(pM*(1-pM)/nM)
+Li_M <- pM - z_prop*EE_M
+Ls_M <- pM + z_prop*EE_M
+# Intervalo de confianza de mediocentros (Práctica 11, p. 14)
+IC_prop_M <- c(max(0, Li_M), min(1, Ls_M))
+IC_prop_M
+# 8.5. Intervalo de confianza para la diferencia de proporciones
+# Diferencia definida como defensas - mediocentros
+# Práctica 11, p. 16
+dif_prop <- pD - pM
+# Práctica 11, p. 16
+EE_dif_prop <- sqrt(
+  pD*(1-pD)/nD + pM*(1-pM)/nM
+)
+z_prop <- qnorm(0.975)
+Li_dif_prop <- dif_prop - z_prop*EE_dif_prop
+Ls_dif_prop <- dif_prop + z_prop*EE_dif_prop
+IC_dif_prop <- c(Li_dif_prop, Ls_dif_prop)
+dif_prop
+IC_dif_prop
+# 8.6. Tabla resumen de resultados
+# Práctica 11, pp. 14 y 16
+tabla_IC_proporciones <- data.frame(
+  Grupo = c("Defensas", "Mediocentros", "Diferencia"),
+  Tamano = c(nD, nM, NA),
+  Casos = c(exitos_D, exitos_M, NA),
+  Proporcion = c(pD, pM, dif_prop),
+  Limite_inferior = c(IC_prop_D[1], IC_prop_M[1], Li_dif_prop),
+  Limite_superior = c(IC_prop_D[2], IC_prop_M[2], Ls_dif_prop)
+)
+tabla_IC_proporciones
+# 8.7. Representación gráfica de los intervalos de confianza
+intervalos_proporciones <- data.frame(
+  Grupo = c("Defensas", "Mediocentros"),
+  Proporcion = c(pD, pM),
+  Inferior = c(IC_prop_D[1], IC_prop_M[1]),
+  Superior = c(IC_prop_D[2], IC_prop_M[2])
+)
+intervalos_proporciones$Proporcion <-
+  intervalos_proporciones$Proporcion * 100
+intervalos_proporciones$Inferior <-
+  intervalos_proporciones$Inferior * 100
+intervalos_proporciones$Superior <-
+  intervalos_proporciones$Superior * 100
+grafico_proporciones <- ggplot(
+  intervalos_proporciones,
+  aes(x = Grupo, y = Proporcion)
+) +
+  geom_point(size = 3) +
+  geom_errorbar(
+    aes(ymin = Inferior, ymax = Superior),
+    width = 0.15
+  ) +
+  labs(
+    title = "Intervalos de confianza del 95 %",
+    subtitle = "Futbolistas con valor de mercado >= 10 millones de euros",
+    x = "Grupo de futbolistas",
+    y = "Proporción (%)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(hjust = 0.5, face = "bold"),
+    plot.subtitle = element_text(hjust = 0.5)
+  )
+print(grafico_proporciones)
+ggsave(
+  "04_graficas/figura5_intervalos_proporciones.png",
+  plot = grafico_proporciones,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+# 8.8. Representación gráfica del intervalo de confianza
+datos_ic_diferencia_proporciones <- data.frame(
+  Diferencia = dif_prop * 100,
+  Inferior = Li_dif_prop * 100,
+  Superior = Ls_dif_prop * 100
+)
+grafico_diferencia_proporciones <- ggplot(
+  datos_ic_diferencia_proporciones,
+  aes(x = 1, y = Diferencia)
+) +
+  geom_hline(
+    yintercept = 0,
+    linetype = "dashed"
+  ) +
+  geom_point(size = 3) +
+  geom_errorbar(
+    aes(ymin = Inferior, ymax = Superior),
+    width = 0.15
+  ) +
+  scale_x_continuous(
+    breaks = 1,
+    labels = "Defensas - mediocentros"
+  ) +
+  labs(
+    title = "Intervalo de confianza del 95 %",
+    subtitle = "Diferencia de proporciones",
+    x = "Comparación de grupos",
+    y = "Diferencia de proporciones (puntos porcentuales)"
+  ) +
+  theme_minimal() +
+  theme(
+    plot.title = element_text(
+      hjust = 0.5,
+      face = "bold"
+    ),
+    plot.subtitle = element_text(
+      hjust = 0.5
+    )
+  )
+print(grafico_diferencia_proporciones)
+ggsave(
+  "04_graficas/figura6_intervalo_diferencia_proporciones.png",
+  plot = grafico_diferencia_proporciones,
+  width = 10,
+  height = 6,
+  dpi = 300
+)
+# 09. Contraste de hipótesis sobre medias
+# H0: mu_D = mu_M
+# HA: mu_D != mu_M
+# Nivel de significación: alfa = 0.05
+alfa <- 0.05
+# 9.1. Contraste con muestras grandes: Z
+# Práctica 11: contraste de diferencia de medias
+contraste_grande <- BSDA::z.test(
+  defensas$Valor.de.mercado....,
+  mediocentros$Valor.de.mercado....,
+  sigma.x = sd(defensas$Valor.de.mercado....),
+  sigma.y = sd(mediocentros$Valor.de.mercado....),
+  alternative = "two.sided",
+  conf.level = 0.95
+)
+contraste_grande
+# 9.2. Contraste con muestras pequeñas: t de Student
+# Práctica 11: comparación de medias de muestras pequeñas
+contraste_pequena <- t.test(
+  defensas_pequena$Valor.de.mercado....,
+  mediocentros_pequena$Valor.de.mercado....,
+  var.equal = TRUE,
+  alternative = "two.sided",
+  conf.level = 0.95
+)
+contraste_pequena
+# 9.3. Tabla resumen de los contrastes
+tabla_contraste_medias <- data.frame(
+  Muestra = c("Grande", "Pequena"),
+  Hipotesis_nula = c("Medias iguales", "Medias iguales"),
+  Hipotesis_alternativa = c("Medias diferentes", "Medias diferentes"),
+  Estadistico = c(
+    as.numeric(contraste_grande$statistic),
+    as.numeric(contraste_pequena$statistic)
+  ),
+  P_valor = c(
+    contraste_grande$p.value,
+    contraste_pequena$p.value
+  )
+)
+tabla_contraste_medias
+# 10. Contraste no paramétrico de Wilcoxon-Mann-Whitney
+# H0: Ambas poblaciones presentan la misma distribución
+# HA: Ambas poblaciones presentan distribuciones diferentes
+# Nivel de significación: alfa = 0.05
+# Práctica 11: contraste de Wilcoxon-Mann-Whitney
+alfa <- 0.05
+# 10.1. Muestras grandes
+contraste_medianas_grande <- wilcox.test(
+  defensas$Valor.de.mercado....,
+  mediocentros$Valor.de.mercado....,
+  alternative = "two.sided",
+  exact = FALSE,
+  correct = TRUE
+)
+contraste_medianas_grande
+median(defensas$Valor.de.mercado....)
+median(mediocentros$Valor.de.mercado....)
+# 10.2. Muestras pequeñas
+contraste_medianas_pequena <- wilcox.test(
+  defensas_pequena$Valor.de.mercado....,
+  mediocentros_pequena$Valor.de.mercado....,
+  alternative = "two.sided",
+  exact = FALSE,
+  correct = TRUE
+)
+contraste_medianas_pequena
+median(defensas_pequena$Valor.de.mercado....)
+median(mediocentros_pequena$Valor.de.mercado....)
+# 10.3. Cálculo manual del estadístico Z de Wilcoxon
+# Práctica 11: aproximación normal
+n <- length(defensas$Valor.de.mercado....)
+m <- length(mediocentros$Valor.de.mercado....)
+W <- as.numeric(contraste_medianas_grande$statistic)
+media_W <- n * m / 2
+desviacion_W <- sqrt(
+  n * m * (n + m + 1) / 12
+)
+Z_grande <- (W - media_W + 0.5) / desviacion_W
+Z_grande
+n <- length(defensas_pequena$Valor.de.mercado....)
+m <- length(mediocentros_pequena$Valor.de.mercado....)
+W <- as.numeric(contraste_medianas_pequena$statistic)
+media_W <- n * m / 2
+desviacion_W <- sqrt(
+  n * m * (n + m + 1) / 12
+)
+Z_pequena <- (W - media_W - 0.5) / desviacion_W
+Z_pequena
+# 11. Contraste de hipótesis sobre proporciones
+# Característica estudiada:
+# Comparación: Defensas - Mediocentros
+# H0: Las proporciones poblacionales son iguales
+# H1: Las proporciones poblacionales son diferentes
+# Nivel de significación: 0.05
+# Referencia: Práctica 11, apartado 3.4.3, p. 19
+# 11.1. Se reutilizan las proporciones calculadas en el apartado 8.
+# 11.2. Contraste de hipótesis sobre la diferencia de proporciones
+# H0: pD = pM
+# HA: pD != pM
+# Nivel de significación: alfa = 0.05
+# Práctica 11, apartado 3.4.3, p. 19
+p_comun <- (exitos_D + exitos_M) / (nD + nM)
+EE_contraste <- sqrt(
+  p_comun * (1 - p_comun) * (1/nD + 1/nM)
+)
+dif_prop <- pD - pM
+Z_observado_prop <- dif_prop / EE_contraste
+Z_critico_prop <- qnorm(1 - alfa/2)
+Region_prop <- c(-Z_critico_prop, Z_critico_prop)
+pvalor_prop <- 2 * pnorm(
+  abs(Z_observado_prop),
+  lower.tail = FALSE
+)
+Z_observado_prop
+Region_prop
+pvalor_prop
+# 11.3. Tabla resumen del contraste
+tabla_contraste_proporciones <- data.frame(
+  Hipotesis_nula = "Proporciones iguales",
+  Hipotesis_alternativa = "Proporciones diferentes",
+  Diferencia_proporciones = dif_prop,
+  Estadistico = Z_observado_prop,
+  Region_aceptacion = paste(
+    round(Region_prop, 3),
+    collapse = " a "
+  ),
+  P_valor = pvalor_prop
+)
+tabla_contraste_proporciones
